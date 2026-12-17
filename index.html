@@ -1064,7 +1064,7 @@
       <div class="login-card">
         <div class="brand-dial"></div>
         <h1>Flow PlasHome</h1>
-        <div class="sub">Controle de Produção · Relógios · Versão 1.4.7</div>
+        <div class="sub">Controle de Produção · Relógios · Versão 1.4.8</div>
         <label>Usuário</label>
         <input
           id="login-usuario"
@@ -1096,7 +1096,7 @@
       <div class="brand-dial"></div>
       <div class="brand-text">
         <h1>Flow PlasHome</h1>
-        <span>Controle de Produção · Relógios · Versão 1.4.7</span>
+        <span>Controle de Produção · Relógios · Versão 1.4.8</span>
       </div>
       <button
         class="theme-toggle"
@@ -1345,8 +1345,8 @@
                 type="number"
                 id="pc-valor"
                 min="0"
-                step="0.01"
-                placeholder="0,00"
+                step="0.001"
+                placeholder="0,000"
               />
             </div>
           </div>
@@ -7464,6 +7464,8 @@
         return (v || 0).toLocaleString('pt-BR', {
           style: 'currency',
           currency: 'BRL',
+          minimumFractionDigits: 3,
+          maximumFractionDigits: 3,
         })
       }
       // Registra uma entrada no histórico de auditoria (quem fez o quê e quando).
@@ -7976,7 +7978,7 @@
     <label>Fornecedor</label><select id="pc-edit-fornecedor" onchange="atualizarMateriasEdicao(this.value)">${renderFornecedorSelect(p.fornecedorId)}</select>
     <label>Matéria-Prima</label><select id="pc-edit-materia">${renderMateriasSelect(p.fornecedorId, materiaLabel(p.materiaId))}</select>
     <label>Quantidade</label><input id="pc-edit-quantidade" type="number" min="0" step="0.01" value="${p.quantidade}">
-    <label>Valor Unitário (R$)</label><input id="pc-edit-valor" type="number" min="0" step="0.01" value="${p.valor || 0}">
+    <label>Valor Unitário (R$)</label><input id="pc-edit-valor" type="number" min="0" step="0.001" value="${p.valor || 0}">
     <div class="btn-row">
       <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
       <button class="btn-primary" onclick="salvarEdicaoPedidoCompra('${id}')">Salvar</button>
@@ -9554,8 +9556,8 @@
     <p class="hint">Pedido ${escapeHtml(String(e.pedido || '—'))} — ${escapeHtml(it.produto || '—')}</p>
     <p class="hint">${it.modeloId ? 'Ao salvar, o estoque de produtos acabados é reajustado (baixa antiga estornada e nova quantidade baixada).' : 'Item importado de venda: modelo não localizado no cadastro, não movimenta o estoque de acabados.'}</p>
     <label>Quantidade</label><input type="number" id="modal-exp-qtde" min="0" step="1" value="${it.qtde != null ? it.qtde : 0}">
-    <label>R$ Líquido</label><input type="number" id="modal-exp-rliq" min="0" step="0.01" value="${it.rLiq != null ? it.rLiq : 0}">
-    <label>R$ Total</label><input type="number" id="modal-exp-rtotal" min="0" step="0.01" value="${it.rTotal != null ? it.rTotal : 0}">
+    <label>R$ Líquido</label><input type="number" id="modal-exp-rliq" min="0" step="0.001" value="${it.rLiq != null ? it.rLiq : 0}">
+    <label>R$ Total</label><input type="number" id="modal-exp-rtotal" min="0" step="0.001" value="${it.rTotal != null ? it.rTotal : 0}">
     <div class="btn-row">
       <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
       <button class="btn-primary" onclick="salvarEdicaoItemExpedicaoVenda('${expedicaoId}', ${itemIndex})">Salvar</button>
