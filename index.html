@@ -1064,7 +1064,7 @@
       <div class="login-card">
         <div class="brand-dial"></div>
         <h1>Flow PlasHome</h1>
-        <div class="sub">Controle de Produção · Relógios · Versão 1.4.9</div>
+        <div class="sub">Controle de Produção · Relógios · Versão 1.5.0</div>
         <label>Usuário</label>
         <input
           id="login-usuario"
@@ -1096,7 +1096,7 @@
       <div class="brand-dial"></div>
       <div class="brand-text">
         <h1>Flow PlasHome</h1>
-        <span>Controle de Produção · Relógios · Versão 1.4.9</span>
+        <span>Controle de Produção · Relógios · Versão 1.5.0</span>
       </div>
       <button
         class="theme-toggle"
@@ -11186,9 +11186,9 @@
         return String(value || '')
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
           .replace(/[^a-z0-9]+/g, ' ')
           .trim()
-          .toLowerCase()
       }
       function encontrarProdutoPorModelo(modeloNome) {
         const termo = normalizeModeloLookup(modeloNome)
