@@ -1064,7 +1064,7 @@
       <div class="login-card">
         <div class="brand-dial"></div>
         <h1>Flow PlasHome</h1>
-        <div class="sub">Controle de Produção · Relógios · Versão 1.4.8</div>
+        <div class="sub">Controle de Produção · Relógios · Versão 1.4.9</div>
         <label>Usuário</label>
         <input
           id="login-usuario"
@@ -1096,7 +1096,7 @@
       <div class="brand-dial"></div>
       <div class="brand-text">
         <h1>Flow PlasHome</h1>
-        <span>Controle de Produção · Relógios · Versão 1.4.8</span>
+        <span>Controle de Produção · Relógios · Versão 1.4.9</span>
       </div>
       <button
         class="theme-toggle"
@@ -1619,8 +1619,22 @@
               ><select id="om-montador"></select>
             </div>
             <div>
-              <label>Modelo de Relógio</label
-              ><select id="om-modelo" onchange="previewBOM()"></select>
+              <label>Modelo de Relógio</label>
+              <div class="autocomplete-wrap">
+                <input
+                  id="om-modelo-nome"
+                  placeholder="Digite para buscar o modelo..."
+                  autocomplete="off"
+                  oninput="filtrarSugestoesMontagemModelo(this.value)"
+                  onfocus="filtrarSugestoesMontagemModelo(this.value)"
+                  onblur="setTimeout(fecharSugestoesMontagemModelo, 150)"
+                />
+                <input type="hidden" id="om-modelo" />
+                <div
+                  id="om-modelo-sugestoes"
+                  class="autocomplete-list"
+                ></div>
+              </div>
             </div>
           </div>
           <label>Quantidade de Kits a Enviar</label
@@ -9123,11 +9137,80 @@
       /* ============================= MONTAGEM ============================= */
       // Ordens de Montagem: envio de produtos injetados para montadores
       // terceiros e retorno como produto acabado em estoque.
+      let montagemModeloSugestoesAtual = []
+      function filtrarSugestoesMontagemModelo(v) {
+        // Ao digitar, limpa a seleção anterior até escolher uma sugestão.
+        const hidden = document.getElementById('om-modelo')
+        if (hidden && hidden.value) {
+          const atual = db.modelosRelogio.find((m) => m.id === hidden.value)
+          if (!atual || nomeModeloComCodigo(atual.id) !== v) {
+            hidden.value = ''
+            previewBOM()
+          }
+        }
+        const termo = normalizeModeloLookup(v || '')
+        const el = document.getElementById('om-modelo-sugestoes')
+        if (!el) return
+        if (!termo) {
+          montagemModeloSugestoesAtual = []
+          el.classList.remove('show')
+          el.innerHTML = ''
+          return
+        }
+        montagemModeloSugestoesAtual = db.modelosRelogio
+          .filter((m) => {
+            const alvo = normalizeModeloLookup(
+              [
+                m.nome,
+                m.codigoRef,
+                resolverCodigoBarrasModelo(m),
+                resolverCodigoVdModelo(m),
+              ]
+                .filter(Boolean)
+                .join(' ')
+            )
+            return termo.split(' ').every((t) => alvo.includes(t))
+          })
+          .slice(0, 10)
+        if (!montagemModeloSugestoesAtual.length) {
+          el.innerHTML =
+            '<div class="autocomplete-item" style="cursor:default;">Nenhum modelo encontrado</div>'
+          el.classList.add('show')
+          return
+        }
+        el.innerHTML = montagemModeloSugestoesAtual
+          .map(
+            (m, idx) =>
+              `<div class="autocomplete-item" onmousedown="selecionarSugestaoMontagemModelo(${idx})">${escapeHtml(m.nome || '—')}<small>${escapeHtml([m.codigoRef, resolverCodigoVdModelo(m) ? 'VD ' + resolverCodigoVdModelo(m) : ''].filter(Boolean).join(' — '))}</small></div>`
+          )
+          .join('')
+        el.classList.add('show')
+      }
+      function selecionarSugestaoMontagemModelo(idx) {
+        const m = montagemModeloSugestoesAtual[idx]
+        if (!m) return
+        document.getElementById('om-modelo').value = m.id
+        document.getElementById('om-modelo-nome').value =
+          nomeModeloComCodigo(m.id)
+        fecharSugestoesMontagemModelo()
+        previewBOM()
+      }
+      function fecharSugestoesMontagemModelo() {
+        const el = document.getElementById('om-modelo-sugestoes')
+        if (el) {
+          el.classList.remove('show')
+          el.innerHTML = ''
+        }
+      }
       function previewBOM() {
         const modeloId = document.getElementById('om-modelo').value
         const modelo = db.modelosRelogio.find((m) => m.id === modeloId)
         const el = document.getElementById('om-bom-preview')
-        if (!modelo || !modelo.bom.length) {
+        if (!modelo) {
+          el.innerHTML = ''
+          return
+        }
+        if (!modelo.bom.length) {
           el.innerHTML = 'Sem composição (BOM) cadastrada para este modelo.'
           return
         }
@@ -9209,6 +9292,8 @@
             nome(db.montadores, montadorId)
         )
         document.getElementById('om-quantidade').value = ''
+        document.getElementById('om-modelo').value = ''
+        document.getElementById('om-modelo-nome').value = ''
         document.getElementById('om-bom-preview').innerHTML = ''
         save()
         toast('Ordem de montagem enviada, componentes baixados do estoque.')
@@ -9301,9 +9386,16 @@
         document.getElementById('om-montador').innerHTML = optList(
           db.montadores
         )
-        document.getElementById('om-modelo').innerHTML = optListModelos(
-          db.modelosRelogio
-        )
+        // Campo de modelo é uma busca com sugestões; mantém a seleção apenas
+        // se o modelo ainda existir.
+        const omModeloSel = document.getElementById('om-modelo')
+        if (
+          omModeloSel.value &&
+          !db.modelosRelogio.some((m) => m.id === omModeloSel.value)
+        ) {
+          omModeloSel.value = ''
+          document.getElementById('om-modelo-nome').value = ''
+        }
         const abertas = db.ordensMontagem.filter((o) => o.status === 'enviada')
         document.getElementById('tbl-om-abertas').innerHTML = abertas.length
           ? abertas
